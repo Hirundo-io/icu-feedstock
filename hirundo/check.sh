@@ -11,6 +11,7 @@ if [[ $subdir == linux-* ]]; then
   # conda-forge's compiler targets the same glibc 2.17 sysroot as the build.
   # Ubuntu's valgrind runs on the runner's own glibc, whose debug symbols it needs.
   specs+=(-s c-compiler)
+  sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q valgrind libc6-dbg >/dev/null
 fi
 pixi exec --channel "file://$channel" --channel conda-forge "${specs[@]}" -- bash -euo pipefail -c '
