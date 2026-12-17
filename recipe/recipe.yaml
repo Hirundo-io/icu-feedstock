@@ -11,6 +11,8 @@ source:
   - url: https://github.com/unicode-org/icu/releases/download/release-${{ version }}/icu4c-${{ version }}-sources.tgz
     sha256: 06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99
     patches:
+      # Backport of ICU-23572 (CVE-2026-137326) from unicode-org/icu#4297.
+      - icu-23572-compound-text-safeclone.patch
       - if: win
         then:
           # Include an extra header when using mingw.
@@ -26,7 +28,7 @@ source:
     target_directory: icu-data-src
 
 build:
-  number: 0
+  number: 101
 
 requirements:
   build:
