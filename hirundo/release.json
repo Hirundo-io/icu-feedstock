@@ -1,0 +1,21 @@
+{
+  "package": "icu",
+  "version": "79.1",
+  "build_number": 101,
+  "fixes": ["CVE-2026-137326"],
+  "source": {
+    "url": "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz",
+    "sha256": "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99"
+  },
+  "patches": [
+    {
+      "file": "recipe/icu-23572-compound-text-safeclone.patch",
+      "upstream": "https://github.com/unicode-org/icu/commit/589ae9b8ee24409c0658d46c892830c5c2c89c52"
+    }
+  ],
+  "configs": {
+    "linux-64": "linux_64_python3.14.____cp314",
+    "linux-aarch64": "linux_aarch64_python3.14.____cp314",
+    "osx-arm64": "osx_arm64_python3.14.____cp314"
+  }
+}

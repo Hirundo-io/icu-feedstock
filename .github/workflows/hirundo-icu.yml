@@ -1,0 +1,112 @@
+name: Build ICU 79.1 build 101
+on:
+  push:
+    branches: [hirundo-icu-79.1-101]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'Hirundo-io/icu-feedstock'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - subdir: linux-64
+            config: linux_64_python3.14.____cp314
+            runs_on: ubuntu-24.04
+            os: ubuntu
+            docker_image: quay.io/condaforge/linux-anvil-x86_64:alma10
+            pixi: pixi-x86_64-unknown-linux-musl
+            pixi_sha256: c81a16595e9e925fac3b12fe50cedbf415619a421ad2b72c1bba2a6ba6c2454a
+          - subdir: linux-aarch64
+            config: linux_aarch64_python3.14.____cp314
+            runs_on: ubuntu-24.04-arm
+            os: ubuntu
+            docker_image: quay.io/condaforge/linux-anvil-aarch64:alma10
+            pixi: pixi-aarch64-unknown-linux-musl
+            pixi_sha256: 0595613aedd95f84f90a55ba4b51fc1e4b86afb4eaa3e34ca3f3454d8f22c2e6
+          - subdir: osx-arm64
+            config: osx_arm64_python3.14.____cp314
+            runs_on: macos-15
+            os: macos
+            pixi: pixi-aarch64-apple-darwin
+            pixi_sha256: 3b351fe52f3d12147457b6e55e3ab617cf43a5011f92230a4c506f9676caff8f
+    runs-on: ${{ matrix.runs_on }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      # conda-forge's own build scripts, without uploading anywhere.
+      - name: Build with conda-forge's scripts
+        env:
+          CI: github_actions
+          CONDA_BLD_PATH: build_artifacts
+          CONFIG: ${{ matrix.config }}
+          DOCKER_IMAGE: ${{ matrix.docker_image }}
+          MINIFORGE_HOME: ${{ runner.temp }}/miniforge3
+          UPLOAD_PACKAGES: 'False'
+          IS_PR_BUILD: 'True'
+          OS: ${{ matrix.os }}
+        run: |
+          export FEEDSTOCK_NAME=icu-feedstock GIT_BRANCH="$GITHUB_REF_NAME" sha="$GITHUB_SHA"
+          export flow_run_id="github_$GITHUB_RUN_ID" remote_url="https://github.com/$GITHUB_REPOSITORY"
+          if [[ $OS == ubuntu ]]; then ./.scripts/run_docker_build.sh; else ./.scripts/run_osx_build.sh; fi
+      - name: Install Pixi 0.84.1
+        env:
+          ASSET: ${{ matrix.pixi }}
+          ASSET_SHA256: ${{ matrix.pixi_sha256 }}
+        run: |
+          curl -fsSL -o pixi.tar.gz "https://github.com/prefix-dev/pixi/releases/download/v0.84.1/$ASSET.tar.gz"
+          echo "$ASSET_SHA256  pixi.tar.gz" | shasum -a 256 -c
+          mkdir -p "$HOME/.local/bin" && tar -xzf pixi.tar.gz -C "$HOME/.local/bin" pixi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Check the compound text converter fix
+        env:
+          SUBDIR: ${{ matrix.subdir }}
+        run: bash hirundo/check.sh "$SUBDIR" build_artifacts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.subdir }}
+          path: |
+            build_artifacts/${{ matrix.subdir }}/icu-79.1-*_101.conda
+            build_artifacts/${{ matrix.subdir }}/repodata.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+      - name: Stage the channel
+        run: python3 -I hirundo/stage.py --dist dist --out channel
+      - name: Publish to a new package branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=refs/heads/packages/icu-79.1-101
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          test -z "$(git ls-remote --heads "$repo" "$ref")"
+          cd channel
+          sha256sum --check SHA256SUMS
+          git init -q -b packages/icu-79.1-101
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Publish ICU 79.1 build 101 for linux-64, linux-aarch64 and osx-arm64' \
+            -m "Built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+          git -c 'credential.helper=!gh auth git-credential' push "$repo" "HEAD:$ref"
+          git log -1 --format='packages commit %H'
