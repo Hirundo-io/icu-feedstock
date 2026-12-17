@@ -39,7 +39,7 @@ requirements:
       then:
         # Later clang_bootstrap builds bundle ICU 78.3, which shadows this ICU.
         # Build 34 was current when conda-forge built ICU 79.1 build 0.
-        - clang_bootstrap_osx-arm64 21.1.8 hd5368c5_34
+        - clang_bootstrap_osx-arm64 ==21.1.8 hd5368c5_34
     - if: win
       then:
         - python 3.11.*
@@ -70,7 +70,7 @@ tests:
           then:
             # Later clang_bootstrap builds bundle ICU 78.3, which shadows this ICU.
             # Build 34 was current when conda-forge built ICU 79.1 build 0.
-            - clang_bootstrap_osx-arm64 21.1.8 hd5368c5_34
+            - clang_bootstrap_osx-arm64 ==21.1.8 hd5368c5_34
     files:
       recipe:
         - gb-18030-2000.ucm
