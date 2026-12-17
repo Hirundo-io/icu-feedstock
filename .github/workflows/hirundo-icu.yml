@@ -40,6 +40,11 @@ jobs:
         with:
           persist-credentials: false
       # conda-forge's own build scripts, without uploading anywhere.
+      # conda-forge's scripts hide Intel Homebrew only. Apple Silicon Homebrew has its
+      # own ICU and pkg-config, which the recipe's tests would otherwise pick up.
+      - name: Hide Homebrew
+        if: matrix.os == 'macos'
+        run: sudo mv /opt/homebrew /opt/homebrew-hidden
       - name: Build with conda-forge's scripts
         env:
           CI: github_actions
@@ -76,6 +81,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Restore Homebrew
+        if: always() && matrix.os == 'macos'
+        run: if [[ -d /opt/homebrew-hidden ]]; then sudo mv /opt/homebrew-hidden /opt/homebrew; fi
 
   publish:
     needs: build
