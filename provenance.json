@@ -1,0 +1,35 @@
+{
+  "archives": [
+    {
+      "archive": "linux-64/icu-79.1-py314hb486520_101.conda",
+      "config": "linux_64_python3.14.____cp314",
+      "sha256": "a6e1439d861dd168e027c7c1e066e89267ddfb28fc11ea5b984169a562edec7a"
+    },
+    {
+      "archive": "linux-aarch64/icu-79.1-py314ha575a6e_101.conda",
+      "config": "linux_aarch64_python3.14.____cp314",
+      "sha256": "ab27fa6cb1ccacffc52d1816af169fa01f581891ec6b1718ee2fb500a4835b80"
+    },
+    {
+      "archive": "osx-arm64/icu-79.1-py314heaadbdf_101.conda",
+      "config": "osx_arm64_python3.14.____cp314",
+      "sha256": "0e9be3f8d75529f2efe2c3264bf37851a699b94fb59c5e67a0cb26b4b66bf5be"
+    }
+  ],
+  "build_run": "https://github.com/Hirundo-io/icu-feedstock/actions/runs/50105307196",
+  "fixes": [
+    "CVE-2026-137326"
+  ],
+  "patches": [
+    {
+      "file": "recipe/icu-23572-compound-text-safeclone.patch",
+      "sha256": "f6b3d282876d3e0761781adda7ddc4481c5aa24a2411de691608cbdffcfe7f05",
+      "upstream": "https://github.com/unicode-org/icu/commit/589ae9b8ee24409c0658d46c892830c5c2c89c52"
+    }
+  ],
+  "recipe": "https://github.com/Hirundo-io/icu-feedstock/tree/d3f88191706f2c51ca132ff5685ff09c951cbadb",
+  "source": {
+    "sha256": "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99",
+    "url": "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz"
+  }
+}

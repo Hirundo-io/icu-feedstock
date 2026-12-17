@@ -1,0 +1,32 @@
+{
+  "info": {
+    "subdir": "osx-arm64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "icu-79.1-py314heaadbdf_101.conda": {
+      "arch": "arm64",
+      "build": "py314heaadbdf_101",
+      "build_number": 101,
+      "depends": [
+        "__osx >=11.0"
+      ],
+      "indexed_timestamp": 1797526237052,
+      "license": "MIT",
+      "md5": "74c370e7586ddff5d145a66b36661445",
+      "name": "icu",
+      "platform": "osx",
+      "run_exports": {
+        "weak": [
+          "icu >=79.1,<80.0a0"
+        ]
+      },
+      "sha256": "0e9be3f8d75529f2efe2c3264bf37851a699b94fb59c5e67a0cb26b4b66bf5be",
+      "size": 14119851,
+      "subdir": "osx-arm64",
+      "timestamp": 1797526079636,
+      "version": "79.1"
+    }
+  },
+  "repodata_version": 1
+}

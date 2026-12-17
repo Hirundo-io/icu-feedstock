@@ -1,0 +1,33 @@
+{
+  "info": {
+    "subdir": "linux-aarch64"
+  },
+  "packages": {},
+  "packages.conda": {
+    "icu-79.1-py314ha575a6e_101.conda": {
+      "arch": "aarch64",
+      "build": "py314ha575a6e_101",
+      "build_number": 101,
+      "depends": [
+        "libstdcxx >=15",
+        "libgcc >=15"
+      ],
+      "indexed_timestamp": 1797526192916,
+      "license": "MIT",
+      "md5": "7dfdfb02fe0dd5413d36b0c0a8a9d635",
+      "name": "icu",
+      "platform": "linux",
+      "run_exports": {
+        "weak": [
+          "icu >=79.1,<80.0a0"
+        ]
+      },
+      "sha256": "ab27fa6cb1ccacffc52d1816af169fa01f581891ec6b1718ee2fb500a4835b80",
+      "size": 14889236,
+      "subdir": "linux-aarch64",
+      "timestamp": 1797526085635,
+      "version": "79.1"
+    }
+  },
+  "repodata_version": 1
+}
